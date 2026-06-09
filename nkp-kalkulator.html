@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LUVA · Kalkulator korisne površine</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@200;300;400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#161331;
+    --navy-2:#1E1A40;
+    --surface:#221E47;
+    --surface-2:#2A2557;
+    --line:#383263;
+    --line-soft:#2D2856;
+    --gold:#D9A87E;
+    --gold-soft:#E8C9A8;
+    --gold-dim:#CC9E75;
+    --ink:#F5F2EC;
+    --muted:#C4BFE0;
+    --muted-2:#A19CC2;
+    --radius:14px;
+    --radius-sm:10px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    font-family:'Inter',system-ui,sans-serif;
+    background:var(--navy);
+    color:var(--ink);
+    line-height:1.6;
+    min-height:100vh;
+    padding:0 0 80px;
+    overflow-x:hidden;
+  }
+  .wrap{max-width:760px;margin:0 auto;padding:0 20px}
+
+  /* ---------- header ---------- */
+  header{
+    text-align:center;
+    padding:54px 20px 30px;
+  }
+  .brand{
+    font-family:'Jost',sans-serif;
+    font-weight:300;
+    font-size:clamp(38px,9vw,62px);
+    letter-spacing:.30em;
+    color:var(--gold);
+    line-height:1;
+    padding-left:.30em;
+  }
+  .brand-sub{
+    font-family:'Jost',sans-serif;
+    font-weight:300;
+    font-size:clamp(10px,2.6vw,13px);
+    letter-spacing:.55em;
+    color:var(--gold-dim);
+    margin-top:12px;
+    padding-left:.55em;
+  }
+  .divider{
+    width:46px;height:1px;background:var(--gold);
+    margin:26px auto 0;opacity:.6;
+  }
+  .tool-title{
+    font-family:'Jost',sans-serif;
+    font-weight:400;
+    font-size:clamp(20px,5vw,27px);
+    letter-spacing:.02em;
+    color:var(--ink);
+    margin-top:26px;
+  }
+  .tool-desc{
+    font-size:14px;color:var(--muted);
+    max-width:440px;margin:12px auto 0;
+  }
+
+  /* ---------- card ---------- */
+  .card{
+    background:var(--navy-2);
+    border:1px solid var(--line-soft);
+    border-radius:var(--radius);
+    padding:8px 8px 18px;
+    margin-top:34px;
+  }
+  .col-head{
+    display:grid;
+    grid-template-columns:1fr 96px 86px 34px;
+    gap:10px;
+    padding:14px 14px 12px;
+    font-size:11px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--muted-2);
+    font-weight:500;
+  }
+  .col-head span:nth-child(2),
+  .col-head span:nth-child(3){text-align:right}
+
+  .row{
+    display:grid;
+    grid-template-columns:1fr 96px 86px 34px;
+    gap:10px;
+    align-items:center;
+    background:var(--surface);
+    border:1px solid var(--line-soft);
+    border-radius:var(--radius-sm);
+    padding:10px;
+    margin:8px 6px;
+  }
+  .row select,.row input{
+    width:100%;
+    background:var(--surface-2);
+    border:1px solid var(--line);
+    color:var(--ink);
+    font-family:inherit;
+    font-size:14px;
+    padding:11px 12px;
+    border-radius:9px;
+    outline:none;
+    transition:border-color .15s;
+  }
+  .row select{
+    appearance:none;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23D9A87E' stroke-width='1.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;
+    background-position:right 12px center;
+    padding-right:32px;
+    cursor:pointer;
+  }
+  .row select:focus,.row input:focus{border-color:var(--gold)}
+  .row input[type=number]{text-align:right;-moz-appearance:textfield}
+  .row input::-webkit-outer-spin-button,
+  .row input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  optgroup{background:var(--navy);color:var(--gold-soft);font-weight:600}
+  option{background:var(--surface-2);color:var(--ink);font-weight:400}
+
+  .res{
+    text-align:right;
+    font-family:'Jost',sans-serif;
+    font-weight:400;
+    font-size:16px;
+    color:var(--gold-soft);
+    white-space:nowrap;
+  }
+  .res small{display:block;font-size:10px;color:var(--muted-2);letter-spacing:.05em;margin-top:2px;font-family:'Inter'}
+  .del{
+    width:34px;height:34px;
+    display:flex;align-items:center;justify-content:center;
+    background:transparent;border:1px solid var(--line);
+    border-radius:9px;color:var(--muted);
+    cursor:pointer;font-size:18px;line-height:1;
+    transition:all .15s;
+  }
+  .del:hover{border-color:#7a4242;color:#e29191;background:rgba(122,66,66,.15)}
+
+  .add{
+    display:inline-flex;align-items:center;gap:9px;
+    margin:14px 6px 0;
+    background:transparent;
+    border:1px dashed var(--line);
+    color:var(--gold);
+    font-family:inherit;font-size:14px;font-weight:500;
+    padding:12px 18px;border-radius:10px;cursor:pointer;
+    transition:all .15s;
+  }
+  .add:hover{border-color:var(--gold);background:rgba(217,168,126,.07)}
+  .add span{font-size:18px;line-height:1}
+
+  /* ---------- summary ---------- */
+  .summary{
+    margin-top:30px;
+    background:var(--navy-2);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    overflow:hidden;
+  }
+  .sum-grid{display:grid;grid-template-columns:1fr 1fr}
+  .sum-cell{padding:22px 24px}
+  .sum-cell+.sum-cell{border-left:1px solid var(--line-soft)}
+  .sum-label{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted-2);font-weight:500}
+  .sum-val{font-family:'Jost',sans-serif;font-weight:300;font-size:30px;margin-top:8px;line-height:1}
+  .sum-val.upisano{color:var(--muted)}
+  .sum-unit{font-size:15px;color:var(--muted-2)}
+  .sum-foot{
+    border-top:1px solid var(--gold);
+    background:rgba(217,168,126,.06);
+    padding:24px;
+    text-align:center;
+  }
+  .sum-foot .sum-label{color:var(--gold-dim)}
+  .sum-foot .big{
+    font-family:'Jost',sans-serif;font-weight:300;
+    font-size:clamp(40px,11vw,58px);color:var(--gold);
+    line-height:1;margin-top:10px;letter-spacing:.01em;
+  }
+  .sum-foot .big .sum-unit{color:var(--gold-dim);font-size:22px}
+  .ratio{font-size:13px;color:var(--muted);margin-top:12px}
+  .ratio b{color:var(--gold-soft);font-weight:500}
+
+  /* ---------- edukacija (NKP) ---------- */
+  .edu{
+    margin-top:34px;
+    background:var(--navy-2);
+    border:1px solid var(--line);
+    border-left:3px solid var(--gold);
+    border-radius:var(--radius);
+    padding:26px 26px 24px;
+  }
+  .edu-title{
+    font-family:'Jost',sans-serif;font-weight:400;
+    font-size:21px;color:var(--gold-soft);letter-spacing:.02em;
+    margin-bottom:16px;
+  }
+  .edu p{color:var(--ink);font-size:14.5px;line-height:1.78;margin-bottom:14px}
+  .edu p b{color:var(--gold-soft);font-weight:600}
+  .chips{display:flex;flex-wrap:wrap;gap:9px;margin:20px 0 4px}
+  .chip{
+    font-size:13px;color:var(--ink);
+    background:var(--surface);border:1px solid var(--line);
+    padding:9px 15px;border-radius:999px;letter-spacing:.01em;
+  }
+  .chip b{color:var(--gold);font-weight:600;margin-left:4px}
+  .edu-why{
+    font-size:13.5px;color:var(--muted);
+    border-top:1px solid var(--line-soft);
+    padding-top:16px;margin:18px 0 0 !important;
+  }
+
+  /* ---------- note ---------- */
+  .note{
+    margin-top:24px;
+    font-size:13px;line-height:1.7;
+    color:var(--muted);
+    border:1px solid var(--line-soft);
+    border-radius:var(--radius-sm);
+    padding:16px 18px;
+    background:var(--navy-2);
+  }
+  .note b{color:var(--gold-soft);font-weight:600}
+
+  .actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px;justify-content:center}
+  .btn{
+    font-family:inherit;font-size:13px;font-weight:500;letter-spacing:.04em;
+    padding:13px 24px;border-radius:10px;cursor:pointer;
+    border:1px solid var(--line);background:transparent;color:var(--ink);
+    transition:all .15s;
+  }
+  .btn:hover{border-color:var(--gold);color:var(--gold-soft)}
+  .btn.solid{background:var(--gold);color:var(--navy);border-color:var(--gold);font-weight:600}
+  .btn.solid:hover{background:var(--gold-soft);color:var(--navy)}
+
+  footer{
+    text-align:center;margin-top:48px;
+    font-size:12px;color:var(--muted-2);letter-spacing:.05em;
+  }
+  footer .fb{font-family:'Jost';letter-spacing:.3em;color:var(--gold-dim);font-size:13px}
+  footer a{color:var(--gold-dim);text-decoration:none}
+
+  @media(max-width:560px){
+    header{padding:40px 16px 24px}
+    .wrap{padding:0 16px}
+    .card{padding:6px 6px 16px}
+    .col-head{grid-template-columns:1fr 64px 28px;padding:12px 10px 10px;gap:8px}
+    .col-head span:nth-child(3){display:none}
+    .row{grid-template-columns:1fr 64px 28px;row-gap:10px;gap:8px;margin:8px 4px}
+    .row select,.row input{font-size:16px;min-width:0;padding:12px 10px}
+    .row select{grid-column:1 / 2;background-position:right 8px center;padding-right:26px}
+    .row input{grid-column:2 / 3}
+    .row .del{grid-column:3 / 4;grid-row:1 / 2;width:28px;height:28px;font-size:16px}
+    .row .res{grid-column:1 / 4;text-align:left;display:flex;justify-content:space-between;align-items:baseline;
+      border-top:1px solid var(--line-soft);padding-top:9px}
+    .row .res small{display:inline;margin:0 0 0 8px}
+    .add{width:calc(100% - 8px);justify-content:center}
+    .sum-grid{grid-template-columns:1fr}
+    .sum-cell+.sum-cell{border-left:none;border-top:1px solid var(--line-soft)}
+    .sum-cell{padding:18px 20px}
+    .edu{padding:22px 20px 20px}
+    .actions{flex-direction:column}
+    .btn{width:100%}
+  }
+  @media print{
+    body{background:#fff;color:#161331}
+    .add,.del,.actions{display:none}
+    .card,.summary,.note{border-color:#ccc;background:#fff}
+    .row{background:#faf8f4}
+  }
+</style>
+</head>
+<body>
+  <header>
+    <div class="brand">LUVA</div>
+    <div class="brand-sub">REAL ESTATE</div>
+    <div class="divider"></div>
+    <h1 class="tool-title">Kalkulator korisne površine</h1>
+    <p class="tool-desc">Saznajte stvarnu korisnu površinu nekretnine. Balkon, terasa, garaža i spremište ne vrijede kao kvadrat stana, a ovaj alat to precizno preračunava.</p>
+  </header>
+
+  <div class="wrap">
+    <div class="card">
+      <div class="col-head">
+        <span>Prostor</span>
+        <span>Površina m²</span>
+        <span>Korisno m²</span>
+        <span></span>
+      </div>
+      <div id="rows"></div>
+      <button class="add" id="add"><span>+</span> Dodaj prostor</button>
+    </div>
+
+    <div class="summary">
+      <div class="sum-grid">
+        <div class="sum-cell">
+          <div class="sum-label">Ukupno upisano</div>
+          <div class="sum-val upisano"><span id="totalRaw">0</span> <span class="sum-unit">m²</span></div>
+        </div>
+        <div class="sum-cell">
+          <div class="sum-label">Broj prostora</div>
+          <div class="sum-val"><span id="count">0</span></div>
+        </div>
+      </div>
+      <div class="sum-foot">
+        <div class="sum-label">Korisna površina</div>
+        <div class="big"><span id="totalUseful">0</span> <span class="sum-unit">m²</span></div>
+        <div class="ratio">To je <b id="ratio">0%</b> ukupno upisane površine</div>
+      </div>
+    </div>
+
+    <section class="edu">
+      <h2 class="edu-title">Što je korisna površina (NKP)?</h2>
+      <p>Kad gledate oglas, "kvadratura" ne znači uvijek isto. Stan od 80 m² rijetko ima 80 m² stvarno upotrebljivog prostora, jer balkon, terasa, spremište i garaža ne vrijede kao dnevni boravak.</p>
+      <p><b>Korisna površina (NKP, neto korisna površina)</b> pokazuje stvarnu vrijednost prostora. Svaki tip prostora množi se svojim koeficijentom: zatvoreni stambeni prostor vrijedi puni iznos, a vanjski i pomoćni prostori manje.</p>
+      <div class="chips">
+        <span class="chip">Stan <b>100%</b></span>
+        <span class="chip">Loggia <b>75%</b></span>
+        <span class="chip">Garaža <b>50–60%</b></span>
+        <span class="chip">Spremište <b>50%</b></span>
+        <span class="chip">Balkon <b>25%</b></span>
+        <span class="chip">Vanjski parking <b>20%</b></span>
+      </div>
+      <p class="edu-why">Zašto je to važno: cijena se često prikazuje po m² ukupne površine, ali stvarna vrijednost nekretnine ovisi o korisnoj površini. Ovaj alat vam u par sekundi pokaže tu razliku, bez kalkulatora i bez nagađanja.</p>
+    </section>
+
+    <div class="note">
+      <b>Napomena.</b> Koeficijenti su preuzeti iz Pravilnika o procjeni vrijednosti nekretnina (NN 105/2015). Izračun je orijentacijski i služi za lakše razumijevanje odnosa površina i cijene. Za službenu procjenu vrijednosti kontaktirajte ovlaštenog procjenitelja.
+    </div>
+
+    <div class="actions">
+      <button class="btn" id="reset">Počni ispočetka</button>
+      <button class="btn solid" id="print">Spremi / Ispiši PDF</button>
+    </div>
+
+    <footer>
+      <div class="fb">LUVA REAL ESTATE</div>
+      <div style="margin-top:8px">Vaš agent za nekretnine</div>
+    </footer>
+  </div>
+
+<script>
+  const TYPES = [
+    {g:"Stambeni prostor", items:[
+      {n:"Stan, normalna visina (≥ 2,6 m)", k:1.00},
+      {n:"Stan, snižena visina (2,2–2,6 m)", k:0.90},
+      {n:"Stan, kosi strop (1,5–2,2 m)", k:0.75},
+      {n:"Stan, potkrovlje nisko (0,3–1,5 m)", k:0.30},
+      {n:"Stan, visok prostor (≥ 5,0 m)", k:1.50},
+      {n:"Galerija u stanu", k:0.75},
+    ]},
+    {g:"Spremište", items:[
+      {n:"Spremište (2,2–5,0 m)", k:0.50},
+      {n:"Spremište nisko (1,0–2,2 m)", k:0.35},
+      {n:"Spremište vrlo nisko (0,3–1,0 m)", k:0.15},
+    ]},
+    {g:"Terasa · balkon · loggia · vrt", items:[
+      {n:"Loggia (≥ 2 vanjska zida)", k:0.75},
+      {n:"Balkon natkriven AB pločom", k:0.50},
+      {n:"Balkon natkriven nadstrešnicom", k:0.35},
+      {n:"Balkon nenatkriven", k:0.25},
+      {n:"Terasa u zgradi (uz stan)", k:0.25},
+      {n:"Terasa izvan zgrade (opločana)", k:0.20},
+      {n:"Predvrt / vrt (zelena površina)", k:0.10},
+    ]},
+    {g:"Parkiranje · garaža", items:[
+      {n:"Garaža zidana, s vratima", k:0.60},
+      {n:"Garaža zajednička, neograđeno", k:0.50},
+      {n:"Vanjsko PM, natkriveno", k:0.30},
+      {n:"Vanjsko parkirno mjesto", k:0.20},
+    ]},
+  ];
+
+  const FLAT = TYPES.flatMap(s=>s.items);
+  const rowsEl = document.getElementById('rows');
+  let id = 0;
+
+  function selectHtml(selKey){
+    let h = '<select data-role="type">';
+    for(const sec of TYPES){
+      h += `<optgroup label="${sec.g}">`;
+      for(const it of sec.items){
+        const sel = it.n===selKey ? ' selected':'';
+        h += `<option value="${it.n}"${sel}>${it.n}</option>`;
+      }
+      h += '</optgroup>';
+    }
+    return h+'</select>';
+  }
+
+  function addRow(typeName, area){
+    id++;
+    const div = document.createElement('div');
+    div.className='row';
+    div.dataset.id=id;
+    div.innerHTML =
+      selectHtml(typeName||FLAT[0].n) +
+      `<input type="number" inputmode="decimal" min="0" step="0.1" placeholder="0" data-role="area" value="${area??''}">`+
+      `<div class="res"><span data-role="out">0 m²</span><small data-role="coef"></small></div>`+
+      `<button class="del" data-role="del" aria-label="Ukloni">×</button>`;
+    rowsEl.appendChild(div);
+    calc();
+  }
+
+  rowsEl.addEventListener('input', calc);
+  rowsEl.addEventListener('change', calc);
+  rowsEl.addEventListener('click', e=>{
+    if(e.target.dataset.role==='del'){
+      e.target.closest('.row').remove();
+      calc();
+    }
+  });
+  document.getElementById('add').addEventListener('click', ()=>addRow());
+
+  function calc(){
+    let raw=0, useful=0, n=0;
+    rowsEl.querySelectorAll('.row').forEach(r=>{
+      const name = r.querySelector('[data-role=type]').value;
+      const area = parseFloat(r.querySelector('[data-role=area]').value)||0;
+      const k = (FLAT.find(x=>x.n===name)||{k:1}).k;
+      const u = area*k;
+      raw+=area; useful+=u;
+      if(area>0) n++;
+      r.querySelector('[data-role=out]').textContent = u.toFixed(2)+' m²';
+      r.querySelector('[data-role=coef]').textContent = 'koef. '+k.toFixed(2);
+    });
+    document.getElementById('totalRaw').textContent = raw.toFixed(2);
+    document.getElementById('totalUseful').textContent = useful.toFixed(2);
+    document.getElementById('count').textContent = n;
+    document.getElementById('ratio').textContent = raw>0 ? Math.round(useful/raw*100)+'%' : '0%';
+  }
+
+  document.getElementById('reset').addEventListener('click', ()=>{
+    rowsEl.innerHTML=''; seed();
+  });
+  document.getElementById('print').addEventListener('click', ()=>window.print());
+
+  function seed(){
+    addRow("Stan, normalna visina (≥ 2,6 m)", 65);
+    addRow("Balkon nenatkriven", 8);
+    addRow("Vanjsko parkirno mjesto", 12);
+  }
+  seed();
+</script>
+</body>
+</html>
